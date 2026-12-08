@@ -6,91 +6,87 @@
 *{box-sizing:border-box;margin:0}[hidden]{display:none!important}
 body{font:400 1rem/1.5 Figtree,sans-serif;background:var(--g);color:var(--ink);padding:24px}
 h1{font:800 1.5rem Raleway,sans-serif}h1 b{color:var(--a)}
-.card{background:#fff;border-radius:22px;padding:28px;max-width:520px;margin:8vh auto;display:grid;gap:14px}
-label{display:grid;gap:6px;font-size:.85rem;color:#666}
+.card{background:#fff;border-radius:22px;padding:28px;max-width:440px;margin:12vh auto;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:.85rem;color:#666;align-content:start}
 input,textarea{font:inherit;color:var(--ink);border:1px solid var(--ln);border-radius:12px;padding:11px 14px;width:100%;background:#fff}
+input[type=file]{padding:8px;font-size:.85rem}
 input:focus,textarea:focus{outline:0;border-color:var(--a)}textarea{min-height:84px;resize:vertical}
 button{font:600 .95rem Figtree,sans-serif;border:0;border-radius:999px;padding:11px 22px;background:var(--a);color:#fff;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
 button.o{background:#fff;color:var(--ink);border:1px solid var(--ink)}button.s{padding:6px 12px;font-size:.8rem}
 .bar{position:sticky;top:0;z-index:5;background:var(--g);display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:0 0 16px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#fff;color:var(--ink);border:1px solid var(--ln)}.tabs button.on{background:var(--ink);color:#fff}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{background:#fff;color:var(--ink);border:1px solid var(--ln);padding:8px 16px;font-size:.88rem}.tabs button.on{background:var(--ink);color:#fff}
 .sp{margin-left:auto;display:flex;gap:12px;align-items:center}
 #st{font-size:.9rem;color:#666}#st.ok{color:#1a8f4a}#st.er{color:#c0392b}
 .row{background:#fff;border-radius:18px;padding:20px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row .full{grid-column:1/-1}.rt{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:600}
+.pv{height:54px;max-width:100%;margin-top:6px;border:1px solid var(--ln);border-radius:8px;object-fit:contain;background:#fff}
+.hint{grid-column:1/-1;color:#666;font-size:.9rem}
 @media(max-width:700px){.row{grid-template-columns:1fr}}
 </style></head><body>
-<div id="login2" class="card"><h1>my<b>bean</b> admin</h1>
-<p>Sign in to edit your website content.</p>
-<label>Username<input id="lu" autocomplete="username"></label>
-<label>Password<input id="lp" type="password" autocomplete="current-password"></label>
-<button id="lb" class="pill" type="button">Sign in</button><p id="le" style="color:#d4432a"></p></div>
-<style>#login{display:none!important}</style>
-<script>
-const _f=window.fetch;
-window.fetch=(u,o={})=>typeof u==="string"&&u.startsWith("https://api.github.com/")?_f("/.netlify/functions/gh",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+sessionStorage.mbTok},body:JSON.stringify({path:u.slice(22),method:o.method||"GET",body:o.body?JSON.parse(o.body):undefined})}):_f(u,o);
-document.addEventListener("DOMContentLoaded",()=>{const q=i=>document.getElementById(i);
-q("lb").onclick=async()=>{q("le").textContent="";
-const r=await _f("/.netlify/functions/gh?action=login",{method:"POST",body:JSON.stringify({user:q("lu").value,pass:q("lp").value})});
-const d=await r.json(); if(!r.ok){q("le").textContent=d.message;return}
-sessionStorage.mbTok=d.token; const i=document.querySelectorAll("#login input");
-i[0].value="hemasubburaj/mybean-infotech"; i[1].value="main"; i[2].value=d.token;
-q("login2").hidden=true; document.querySelector("#login button").click()}});
-</script>
-<div id="login" class="card"><h1>my<b>bean</b> admin</h1>
-<p>Edit your website content. Changes are saved to your GitHub repo and go live after Netlify redeploys (about a minute).</p>
-<label>GitHub repo (owner/name)<input id="repo" placeholder="yourname/mybean-site"></label>
-<label>Branch<input id="branch" value="main"></label>
-<label>GitHub token (Contents: read and write, for this repo only)<input id="token" type="password" autocomplete="off"></label>
-<button id="go">Connect</button><p id="lerr" style="color:#c0392b"></p></div>
-<div id="app" hidden><div class="bar"><h1>my<b>bean</b> admin</h1><div class="tabs" id="tabs"></div><div class="sp"><span id="st"></span><button id="save">Save &amp; publish</button></div></div><div id="form"></div></div>
+<form id="lf" class="card"><h1>my<b>bean</b> admin</h1>
+<label>Username<input id="user" autocomplete="username" required></label>
+<label>Password<input id="pass" type="password" autocomplete="current-password" required></label>
+<button id="go">Sign in</button><p id="lerr" style="color:#c0392b"></p></form>
+<div id="app" hidden><div class="bar"><h1>my<b>bean</b> admin</h1><div class="tabs" id="tabs"></div><div class="sp"><span id="st"></span><button class="o" id="out">Log out</button><button id="save">Save &amp; publish</button></div></div><div id="form"></div></div>
 <script>
 const $=s=>document.querySelector(s);
-const TABS=[["contact","Contact"],["social","Social links"],["services","Services"],["projects","Projects"],["faq","FAQ"]];
+const TABS=[["site","Logo & announcement"],["hero","Hero text"],["banners","Banners"],["contact","Contact"],["social","Social links"],["services","Services"],["projects","Works / Projects"],["tech","Tech stack"],["blog","Blog"],["careers","Careers"],["faq","FAQ"]];
+const OB={
+ site:{h:"Logo and the small announcement pill shown on the home page. Leave a field empty to hide / use the default.",g:()=>D.site,f:[["Logo image (empty = text logo 'mybean')","logo","img"],["Background logo image (empty = hidden)","bgLogo","img"],["Announcement text (empty = hidden)","aText"],["Announcement link (optional)","aLink"]]},
+ hero:{h:"Home page top section. Headline = 4 words: 1 orange, 2 light, 3 bold, 4 orange.",g:()=>D.site.hero,f:[["Top-left small text","meta1"],["Top-right small text","meta2"],["Headline word 1","w1"],["Headline word 2","w2"],["Headline word 3","w3"],["Headline word 4","w4"],["Intro sentence (bold part)","boldLead","area"],["Intro sentence (rest)","lead","area"]]},
+ contact:{g:()=>D.contact,f:[["WhatsApp number (country code, no +)","wa"],["Email","mail"],["Phone numbers (one per line)","ph","lines"],["Address 1","a1","area"],["Address 2","a2","area"]]}
+};
 const SC={
+ banners:{h:"Promo cards shown on the home page above Services (offers, new launches, news). No banners = section hidden.",add:["New banner","Short description","","",""],f:[["Title",0],["Button text",4],["Description",1,"area"],["Banner image",2,"img"],["Link (optional)",3,"full"]]},
  social:{add:["Name","icon","https://"],f:[["Name",0],["Icon name (Font Awesome brand, e.g. instagram)",1],["URL",2,"full"]]},
  services:{fixed:1,f:[["Slug (do not change)",0,"ro"],["Name",1],["Tagline",2,"full"],["Intro",3,"area"],["What we do (one per line)",4,"lines"],["Tags (comma separated)",5,"csv"],["Card class (do not change)",6,"ro"]]},
- projects:{add:["New project","Category","",""],f:[["Title",0],["Category label",1],["Image (URL or images/file.jpg)",2,"img"],["Live website link (optional)",3]]},
+ projects:{h:"Works and clients. Add the live website link so visitors can open it.",add:["New project","Category","","" ],f:[["Title",0],["Category label",1],["Image",2,"img"],["Live website link (optional)",3,"full"]]},
+ tech:{add:["Name","icon"],f:[["Name",0],["Font Awesome brand icon (optional, e.g. react)",1]]},
+ blog:{add:["Tag","Post title","Short text","https://"],f:[["Tag",0],["Title",1],["Short text",2,"area"],["Link",3,"full"]]},
+ careers:{add:["Role","Department · Full-time"],f:[["Role",0],["Type",1]]},
  faq:{add:["Question?","Answer."],f:[["Question",0,"full"],["Answer",1,"area"]]}
 };
-let cfg={},D={},sha="",tab="contact";
+let U="",P="",D={},sha="",tab="site";
 const status=(m,c="")=>{const s=$("#st");s.textContent=m;s.className=c};
-const api=(p,o={})=>fetch(`https://api.github.com/repos/${cfg.repo}/contents/${p}`+(o.method?"":`?ref=${cfg.branch}`),{...o,headers:{Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json","Content-Type":"application/json"}}).then(async r=>{if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||r.status);return r.json()});
-const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+const call=async(action,extra={})=>{const r=await fetch("/.netlify/functions/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({user:U,pass:P,action,...extra})});
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||("Server error "+r.status));return d};
 const b64=u=>{let b="";for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(b)};
-const E=s=>String(s??"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-const val=(v,t)=>t==="lines"?(v||[]).join("\n"):t==="csv"?(v||[]).join(", "):(v||"");
+const E=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const val=(v,t)=>t==="lines"?(v||[]).join("\n"):t==="csv"?(v||[]).join(", "):(v==null?"":v);
+const conv=(s,T)=>T==="lines"?s.split("\n").map(x=>x.trim()).filter(Boolean):T==="csv"?s.split(",").map(x=>x.trim()).filter(Boolean):s;
+const upl=id=>`<input type="file" accept="image/*" data-up="${id}">`,prev=v=>v?`<img class="pv" src="${E(v)}" alt="">`:"";
+function ofield(sec,[l,k,t]){const v=val(OB[sec].g()[k],t),a=`data-o="${sec}" data-k="${k}" data-t="${t||""}"`;
+ if(t==="area"||t==="lines")return `<label class="full">${l}<textarea ${a}>${E(v)}</textarea></label>`;
+ return `<label class="${t==="img"?"full":""}">${l}<input ${a} value="${E(v)}">${t==="img"?upl(`o:${sec}:${k}`)+prev(v):""}</label>`}
 function field(r,[l,k,t]){const v=val(D[tab][r][k],t),a=`data-r="${r}" data-k="${k}" data-t="${t||""}"`,full=["area","lines","full","img"].includes(t)?"full":"";
  if(t==="area"||t==="lines")return `<label class="${full}">${l}<textarea ${a}>${E(v)}</textarea></label>`;
- return `<label class="${full}">${l}<input ${a} value="${E(v)}"${t==="ro"?" readonly":""}>${t==="img"?`<input type="file" accept="image/*" data-up="${r}">`:""}</label>`}
+ return `<label class="${full}">${l}<input ${a} value="${E(v)}"${t==="ro"?" readonly":""}>${t==="img"?upl(`a:${tab}:${r}:${k}`)+prev(v):""}</label>`}
 function render(){
  $("#tabs").innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?"on":""}" data-tab="${k}">${l}</button>`).join("");
- if(tab==="contact"){const c=D.contact;$("#form").innerHTML=`<div class="row">
- <label>WhatsApp number (country code, no +)<input data-c="wa" value="${E(c.wa)}"></label><label>Email<input data-c="mail" value="${E(c.mail)}"></label>
- <label class="full">Phone numbers (one per line)<textarea data-c="ph">${E((c.ph||[]).join("\n"))}</textarea></label>
- <label class="full">Address 1<textarea data-c="a1">${E(c.a1)}</textarea></label><label class="full">Address 2<textarea data-c="a2">${E(c.a2)}</textarea></label></div>`;return}
+ if(OB[tab]){$("#form").innerHTML=`<div class="row">${OB[tab].h?`<p class="hint">${OB[tab].h}</p>`:""}${OB[tab].f.map(f=>ofield(tab,f)).join("")}</div>`;return}
  const S=SC[tab];
- $("#form").innerHTML=D[tab].map((_,r)=>`<div class="row"><div class="rt"><span>#${r+1}</span><span>${S.fixed?"":`<button class="o s" data-mv="${r}:-1">↑</button> <button class="o s" data-mv="${r}:1">↓</button> <button class="o s" data-del="${r}">Delete</button>`}</span></div>${S.f.map(f=>field(r,f)).join("")}</div>`).join("")+(S.add?`<button class="o" data-add="1">+ Add</button>`:"");
+ $("#form").innerHTML=(S.h?`<p class="hint" style="margin-bottom:12px">${S.h}</p>`:"")+D[tab].map((_,r)=>`<div class="row"><div class="rt"><span>#${r+1}</span><span>${S.fixed?"":`<button class="o s" data-mv="${r}:-1">↑</button> <button class="o s" data-mv="${r}:1">↓</button> <button class="o s" data-del="${r}">Delete</button>`}</span></div>${S.f.map(f=>field(r,f)).join("")}</div>`).join("")+(S.add?`<button class="o" data-add="1">+ Add</button>`:"");
 }
-document.addEventListener("input",e=>{const t=e.target;
- if(t.dataset.c){D.contact[t.dataset.c]=t.dataset.c==="ph"?t.value.split("\n").map(x=>x.trim()).filter(Boolean):t.value;return}
- if(t.dataset.r===undefined)return;const T=t.dataset.t;
- D[tab][+t.dataset.r][+t.dataset.k]=T==="lines"?t.value.split("\n").map(x=>x.trim()).filter(Boolean):T==="csv"?t.value.split(",").map(x=>x.trim()).filter(Boolean):t.value});
+document.addEventListener("input",e=>{const t=e.target,v=conv(t.value||"",t.dataset.t);
+ if(t.dataset.o){OB[t.dataset.o].g()[t.dataset.k]=v;return}
+ if(t.dataset.r!==undefined)D[tab][+t.dataset.r][+t.dataset.k]=v});
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
  if(t.dataset.tab){tab=t.dataset.tab;render()}
  else if(t.dataset.del!==undefined){if(confirm("Delete this item?")){D[tab].splice(+t.dataset.del,1);render()}}
  else if(t.dataset.mv){const[r,d]=t.dataset.mv.split(":").map(Number),a=D[tab],j=r+d;if(j>=0&&j<a.length){[a[r],a[j]]=[a[j],a[r]];render()}}
  else if(t.dataset.add){D[tab].push([...SC[tab].add]);render();scrollTo(0,document.body.scrollHeight)}});
-document.addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||e.target.dataset.up===undefined)return;
- status("Uploading image…");try{const name=Date.now()+"-"+f.name.toLowerCase().replace(/[^a-z0-9.]+/g,"-");
- await api("images/"+name,{method:"PUT",body:JSON.stringify({message:"admin: upload "+name,content:b64(new Uint8Array(await f.arrayBuffer())),branch:cfg.branch})});
- D.projects[+e.target.dataset.up][2]="images/"+name;render();status("Image uploaded. Now click Save & publish.","ok")}catch(x){status(x.message,"er")}});
-$("#go").onclick=async()=>{cfg={repo:$("#repo").value.trim(),branch:$("#branch").value.trim()||"main",token:$("#token").value.trim()};
- try{const r=await api("content.js");sha=r.sha;const t=dec(r.content);D=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
- localStorage.mbRepo=cfg.repo;localStorage.mbBranch=cfg.branch;sessionStorage.mbTok=cfg.token;$("#login").hidden=true;$("#app").hidden=false;render()}
- catch(x){$("#lerr").textContent="Could not connect: "+x.message}};
+document.addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||!e.target.dataset.up)return;
+ if(f.size>4e6){status("Image is over 4 MB. Please use a smaller one.","er");return}
+ status("Uploading image…");try{const[kind,a,b,c]=e.target.dataset.up.split(":");
+ const r=await call("upload",{name:f.name,data:b64(new Uint8Array(await f.arrayBuffer()))});
+ if(kind==="o")OB[a].g()[b]=r.path;else D[a][+b][+c]=r.path;render();status("Image uploaded. Now click Save & publish.","ok")}catch(x){status(x.message,"er")}});
+$("#lf").onsubmit=async e=>{e.preventDefault();U=$("#user").value.trim();P=$("#pass").value;$("#lerr").textContent="";$("#go").disabled=true;
+ try{const r=await call("load"),t=r.content;sha=r.sha;D=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+ D.contact=D.contact||{};D.site=D.site||{};D.site.hero=D.site.hero||{};["banners","tech","blog","careers","social","services","projects","faq"].forEach(k=>D[k]=D[k]||[]);
+ $("#lf").hidden=true;$("#app").hidden=false;tab="site";render()}
+ catch(x){$("#lerr").textContent=x.message}$("#go").disabled=false};
+$("#out").onclick=()=>{U=P="";D={};$("#pass").value="";$("#app").hidden=true;$("#lf").hidden=false};
 $("#save").onclick=async()=>{status("Saving…");D.projects.forEach(p=>{if(!p[3])p.length=3});
- try{const r=await api("content.js",{method:"PUT",body:JSON.stringify({message:"content: update via admin panel",content:b64(new TextEncoder().encode("window.MB = "+JSON.stringify(D,null,2)+";\n")),sha,branch:cfg.branch})});
- sha=r.content.sha;status("Saved. Site updates in about a minute.","ok")}catch(x){status(x.message,"er")}};
-$("#repo").value=localStorage.mbRepo||"";$("#branch").value=localStorage.mbBranch||"main";$("#token").value=sessionStorage.mbTok||"";
+ try{const r=await call("save",{content:"window.MB = "+JSON.stringify(D,null,2)+";\n",sha});sha=r.sha;status("Saved. Site updates in about a minute.","ok")}catch(x){status(x.message,"er")}};
 </script></body></html>
