@@ -9,7 +9,7 @@ const gh = (path, opt = {}) => fetch(`https://api.github.com/repos/${GITHUB_REPO
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { error: "POST only" });
   let b; try { b = JSON.parse(event.body || "{}"); } catch { return json(400, { error: "Bad request" }); }
-  if (!ADMIN_USER || !ADMIN_PASS || !GITHUB_TOKEN || !GITHUB_REPO) return json(500, { error: "Server is not configured yet (check Netlify environment variables)" });
+  const miss = ["ADMIN_USER","ADMIN_PASS","GITHUB_TOKEN","GITHUB_REPO"].filter(k => !process.env[k]); if (miss.length) return json(500, { error: "Missing Netlify environment variable(s): " + miss.join(", ") });
   if (!eq(b.user || "", ADMIN_USER) || !eq(b.pass || "", ADMIN_PASS)) { await new Promise(r => setTimeout(r, 1200)); return json(401, { error: "Wrong username or password" }); }
   try {
     if (b.action === "load") { const d = await gh("content.js"); return json(200, { sha: d.sha, content: Buffer.from(d.content, "base64").toString("utf8") }); }
