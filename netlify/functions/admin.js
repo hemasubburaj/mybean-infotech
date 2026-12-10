@@ -1,5 +1,6 @@
 const crypto = require("crypto");
-const { ADMIN_USER, ADMIN_PASS, GITHUB_TOKEN, GITHUB_REPO, GITHUB_BRANCH = "main" } = process.env;
+const { ADMIN_USER, ADMIN_PASS, GITHUB_TOKEN, GITHUB_BRANCH = "main" } = process.env;
+const GITHUB_REPO = process.env.GITHUB_REPO || "hemasubburaj/mybean-infotech";
 const json = (c, b) => ({ statusCode: c, headers: { "Content-Type": "application/json" }, body: JSON.stringify(b) });
 const eq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const gh = (path, opt = {}) => fetch(`https://api.github.com/repos/${GITHUB_REPO}/contents/${path}` + (opt.method ? "" : `?ref=${GITHUB_BRANCH}`), {
@@ -9,7 +10,7 @@ const gh = (path, opt = {}) => fetch(`https://api.github.com/repos/${GITHUB_REPO
 exports.handler = async (event) => {
   if (event.httpMethod !== "POST") return json(405, { error: "POST only" });
   let b; try { b = JSON.parse(event.body || "{}"); } catch { return json(400, { error: "Bad request" }); }
-  const miss = ["ADMIN_USER","ADMIN_PASS","GITHUB_TOKEN","GITHUB_REPO"].filter(k => !process.env[k]); if (miss.length) return json(500, { error: "Missing Netlify environment variable(s): " + miss.join(", "), seenNames: Object.keys(process.env).filter(k => /GIT|REPO|ADMIN/i.test(k)).map(k => JSON.stringify(k)) });
+  const miss = ["ADMIN_USER","ADMIN_PASS","GITHUB_TOKEN"].filter(k => !process.env[k]); if (miss.length) return json(500, { error: "Missing Netlify environment variable(s): " + miss.join(", "), seenNames: Object.keys(process.env).filter(k => /GIT|REPO|ADMIN/i.test(k)).map(k => JSON.stringify(k)) });
   if (!eq(b.user || "", ADMIN_USER) || !eq(b.pass || "", ADMIN_PASS)) { await new Promise(r => setTimeout(r, 1200)); return json(401, { error: "Wrong username or password" }); }
   try {
     if (b.action === "load") { const d = await gh("content.js"); return json(200, { sha: d.sha, content: Buffer.from(d.content, "base64").toString("utf8") }); }
