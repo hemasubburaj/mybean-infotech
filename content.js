@@ -1,6 +1,6 @@
 window.MB = {
   "contact": {
-    "wa": "919626361516",
+    "wa": "919626261516",
     "mail": "info@mybeaninfotech.com",
     "ph": [
       "+91 96551 55611",
